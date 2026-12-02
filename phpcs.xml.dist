@@ -1,0 +1,40 @@
+<?xml version="1.0"?>
+<ruleset>
+    <arg name="colors"/>
+    <arg value="sp"/>
+
+    <rule ref="Syde-Extra"/>
+
+    <rule ref="Syde">
+        <exclude name="Syde.Classes.DisallowGetterSetter"/>
+        <exclude name="WordPress.WP"/>
+        <exclude name="WordPress.Security.EscapeOutput"/>
+    </rule>
+
+    <rule ref="Syde.Functions.ReturnTypeDeclaration">
+        <exclude-pattern>*/src/LinkedPathRepository.php</exclude-pattern>
+    </rule>
+    <rule ref="Syde.Functions.ArgumentTypeDeclaration">
+        <exclude-pattern>*/src/LinkedPathRepository.php</exclude-pattern>
+    </rule>
+
+    <rule ref="Syde.Functions.FunctionLength">
+        <exclude-pattern>*/tests/*</exclude-pattern>
+    </rule>
+
+    <rule ref="SlevomatCodingStandard.Files.TypeNameMatchesFileName">
+        <properties>
+            <property name="rootNamespaces" type="array">
+                <element key="src" value="WeCodeMore\LinkedPackages"/>
+                <element key="tests/src" value="WeCodeMore\LinkedPackages\Tests"/>
+                <element key="tests/cases" value="WeCodeMore\LinkedPackages\Tests"/>
+            </property>
+        </properties>
+    </rule>
+
+    <exclude-pattern>*/vendor/*</exclude-pattern>
+    <config name="testVersion" value="7.4-"/>
+
+    <file>./src</file>
+    <file>./tests</file>
+</ruleset>

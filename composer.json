@@ -1,0 +1,50 @@
+{
+    "name": "wecodemore/composer-linked-packages",
+    "description": "Composer plugin to develop packages locally against a project: link packages, update with them into composer.local.lock, and install from it.",
+    "type": "composer-plugin",
+    "license": "MIT",
+    "keywords": ["composer", "plugin", "link", "path repository", "local development"],
+    "authors": [
+        {
+            "name": "Giuseppe Mazzapica"
+        }
+    ],
+    "require": {
+        "php": ">= 7.4 <= 8.6",
+        "composer-plugin-api": "^2.9"
+    },
+    "require-dev": {
+        "composer/composer": "^2.9.8",
+        "phpstan/phpstan": "^2.3.7",
+        "phpunit/phpunit": "^9.6.39",
+        "syde/phpcs": "^1.0",
+        "phpcompatibility/php-compatibility": "^10@dev"
+    },
+    "autoload": {
+        "psr-4": {
+            "WeCodeMore\\LinkedPackages\\": "src/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "WeCodeMore\\LinkedPackages\\Tests\\": [
+                "tests/src",
+                "tests/cases"
+            ]
+        }
+    },
+    "extra": {
+        "class": "WeCodeMore\\LinkedPackages\\Plugin"
+    },
+    "scripts": {
+        "cs": "phpcs",
+        "sa": "phpstan analyse --memory-limit=1G",
+        "test": "phpunit --no-coverage"
+    },
+    "config": {
+        "sort-packages": true,
+        "allow-plugins": {
+            "dealerdirect/phpcodesniffer-composer-installer": true
+        }
+    }
+}
