@@ -6,7 +6,7 @@
 [![Tests](https://github.com/wecodemore/composer-linked-packages/actions/workflows/tests.yml/badge.svg)](https://github.com/wecodemore/composer-linked-packages/actions/workflows/tests.yml)
 
 
-A Composer plugin to develop packages locally against a project, without touching the project's `composer.json` or `composer.lock`.
+A Composer plugin to solve local development with Composer.
 
 - **`composer link`** registers the package in the current directory as a **linked package**.
 - **`composer use-links`** makes a project use the linked packages. To do so, it generates a `.linked-packages.json` file that should be VCS-ignored.
@@ -26,14 +26,6 @@ composer global require wecodemore/composer-linked-packages
 ```
 
 Because both `.linked-packages.json` and `composer.local.lock` are meant to be VCS-ignored, when using Git the suggestion is to **add them both to the global Git ignore file** (by default at `~/.config/git/ignore`).
-
-Check the installation with:
-
-```shell
-composer list
-```
-
-`link`, `unlink`, `use-links`, `require-link` and `remove-link` must be listed among the available commands.
 
 
 
@@ -65,6 +57,82 @@ Now `my-project` will install `acme-foo`, symlinking it from its local path.
 - When `composer.local.lock` exists, `composer install` automatically installs from it, without asking for confirmation or offering options. It only emits an info message saying it is using the local lock.
 - `composer require` / `remove` keep working on `composer.json` and `composer.lock` as usual, and do not update the local lock. This means that after a `require`/`remove`, an explicit `composer update` is required to update both the vendor folder and `composer.local.lock`. When working with linked packages, `composer require <packages> --no-install && composer update` is preferable and faster.
 - When a `.linked-packages.json` exists, there's no flag to ignore linked packages on `install` or `update`. Deleting the file is always an option, but for a less permanent approach, it is possible to run `use-links --disable`. After that, both `install` and `update` will behave as if this plugin were not active, ignoring linked packages. Please note that this command does not change the vendor folder content, so an `install` or `update` might be needed to reflect the setting.
+
+
+
+## Commands Reference
+
+### `link`
+
+Adds a package to the list of available links in the global (or provided) local repository. To be executed in the package's root folder (or wherever its `composer.json` is). Linking an already linked package replaces the link.
+
+```shell
+composer link [--as-version=VERSION] [--linked-repo-path=DIR]
+```
+
+- `--as-version=VERSION`: the version to install the package as, e.g. `1.x-dev` or `2.0.x-dev`.
+- `--linked-repo-path=DIR`: the directory holding `linked-packages.json`. Defaults to the Composer home directory.
+
+### `unlink`
+
+Removes a package from the list of available links in the global (or provided) local repository. To be executed in the package's root folder (or wherever its `composer.json` is).
+
+```shell
+composer unlink [--linked-repo-path=DIR]
+```
+
+### `use-links`
+
+Makes the project in the current directory use the linked packages by writing `.linked-packages.json`. Running it again replaces the file, unless `--add` is used.
+
+```shell
+composer use-links [--linked-repo-path=DIR]|[--add] [PACKAGES...]
+composer use-links --disable|--enable
+composer use-links --purge-links [--linked-repo-path=DIR]
+```
+
+- `PACKAGES`: only uses the linked packages matching these names. Wildcards are supported. Without them, all the linked packages are used. It fails if no linked package matches.
+- `--linked-repo-path=DIR`: uses the links stored in a directory other than the Composer home directory.
+- `--add` can be used to add new linked packages instead of replacing the file content on each run. This is not compatible with `--linked-repo-path`, which always replaces the file.
+- `--disable` can be used as the only flag to temporarily disable linked packages for the project. That is equivalent to deleting the `.linked-packages.json` file. Note that the command does not update the vendor folder content. Also note that, when disabled, a new `use-links` call re-creates the `.linked-packages.json` file (unless `--add` is used), but as disabled. Only an explicit `--enable` call (or a manual edit) can re-enable a disabled configuration.
+- `--enable` is used to enable linked packages after a `--disable`.
+- `--purge-links` removes from the global (or provided via `--linked-repo-path`) repository the links whose directory does not exist anymore, for example because the package was deleted or moved without running `unlink`. It lists them and asks for confirmation, defaulting to yes. In non-interactive mode (`-n`) it removes them without asking. It can only be combined with `--linked-repo-path`, and it does not need a project, so it can run from any directory.
+
+### `require-link`
+
+Adds entries to `config.linked-packages.require` to add or override a linked-package requirement. Similarly to how `require` updates `composer.lock`, it will update `composer.local.lock` and will update dependencies after updating the requirement, unless the `--no-install` or `--no-update` flags are used. It requires linked packages to be in use, that is, a `.linked-packages.json` file must exist (it is created by `use-links`).
+
+```shell
+composer require-link PACKAGE[:VERSION] \
+  [--no-update] [--no-install] \
+  [--prefer-stable] [--prefer-lowest] [--minimal-changes] \
+  [--update-no-dev] [--update-with-dependencies|-w] [--update-with-all-dependencies|-W] \
+  [--ignore-platform-reqs] [--ignore-platform-req] [--no-progress] [--sort-packages] \
+  [--optimize-autoloader|-o] [--classmap-authoritative|-a] \
+  [--apcu-autoloader] [--apcu-autoloader-prefix] \
+  [--no-audit] [--audit-format] [--no-security-blocking] [--no-blocking] [--no-cooldown]
+```
+
+- `--sort-packages` will sort packages in `config.linked-packages.require` and will not touch packages in top-level `require` or `require-dev`.
+
+For all other flags, please refer to the [`composer require`](https://getcomposer.org/doc/03-cli.md#require--r) documentation.
+
+### `remove-link`
+
+Removes entries from `config.linked-packages.require`. Similarly to how `remove` updates `composer.lock`, it will update `composer.local.lock` and will update dependencies after updating the requirement, unless the `--no-install` or `--no-update` flags are used. It requires linked packages to be in use, that is, a `.linked-packages.json` file must exist (it is created by `use-links`).
+
+```shell
+composer remove-link PACKAGE \
+  [--no-update] [--no-install] \
+  [--update-no-dev] [--update-with-dependencies|-w] [--update-with-all-dependencies|-W] \
+  [--ignore-platform-reqs] [--ignore-platform-req] [--minimal-changes] \
+  [--optimize-autoloader|-o] [--classmap-authoritative|-a] \
+  [--apcu-autoloader] [--apcu-autoloader-prefix] \
+  [--no-audit] [--audit-format] [--no-security-blocking] [--no-blocking] [--no-cooldown] \
+  [--no-progress] [--sort-packages]
+```
+
+For all flags, please refer to the [`composer remove`](https://getcomposer.org/doc/03-cli.md#remove--rm--uninstall) documentation.
 
 
 
@@ -127,79 +195,6 @@ However, when manually declaring a `path` repository, Composer supports an `opti
 
 
 
-## Commands Reference
-
-### `link`
-
-Adds a package to the list of available links in the global (or provided) local repository. To be executed in the package's root folder (or wherever its `composer.json` is). Linking an already linked package replaces the link.
-
-```shell
-composer link [--as-version=VERSION] [--linked-repo-path=DIR]
-```
-
-- `--as-version=VERSION`: the version to install the package as, e.g. `1.x-dev` or `2.0.x-dev`.
-- `--linked-repo-path=DIR`: the directory holding `linked-packages.json`. Defaults to the Composer home directory.
-
-### `unlink`
-
-Removes a package from the list of available links in the global (or provided) local repository. To be executed in the package's root folder (or wherever its `composer.json` is).
-
-```shell
-composer unlink [--linked-repo-path=DIR]
-```
-
-### `use-links`
-
-Makes the project in the current directory use the linked packages by writing `.linked-packages.json`. Running it again replaces the file, unless `--add` is used.
-
-```shell
-composer use-links [--linked-repo-path=DIR]|[--add] [PACKAGES...]
-composer use-links --disable|--enable
-composer use-links --purge-links [--linked-repo-path=DIR]
-```
-
-- `PACKAGES`: only uses the linked packages matching these names. Wildcards are supported. Without them, all the linked packages are used. It fails if no linked package matches.
-- `--linked-repo-path=DIR`: uses the links stored in a directory other than the Composer home directory.
-- `--add` can be used to add new linked packages instead of replacing the file content on each run. This is not compatible with `--linked-repo-path`, which always replaces the file.
-- `--disable` can be used as the only flag to temporarily disable linked packages for the project. That is equivalent to deleting the `.linked-packages.json` file. Note that the command does not update the vendor folder content. Also note that, when disabled, a new `use-links` call re-creates the `.linked-packages.json` file (unless `--add` is used), but as disabled. Only an explicit `--enable` call (or a manual edit) can re-enable a disabled configuration.
-- `--enable` is used to enable linked packages after a `--disable`.
-- `--purge-links` removes from the global (or provided via `--linked-repo-path`) repository the links whose directory does not exist anymore, for example because the package was deleted or moved without running `unlink`. It lists them and asks for confirmation, defaulting to yes. In non-interactive mode (`-n`) it removes them without asking. It can only be combined with `--linked-repo-path`, and it does not need a project, so it can run from any directory.
-
-### `require-link`
-
-Adds entries to `config.linked-packages.require` to add or override a linked-package requirement. Similarly to how `require` updates `composer.lock`, it will update `composer.local.lock` and will update dependencies after updating the requirement, unless the `--no-install` or `--no-update` flags are used. It requires linked packages to be in use, that is, a `.linked-packages.json` file must exist (it is created by `use-links`).
-
-```shell
-composer require-link PACKAGE[:VERSION] \
-  [--no-update] [--no-install] \
-  [--prefer-stable] [--prefer-lowest] [--minimal-changes] \
-  [--update-no-dev] [--update-with-dependencies|-w] [--update-with-all-dependencies|-W] \
-  [--ignore-platform-reqs] [--ignore-platform-req] [--no-progress] [--sort-packages] \
-  [--optimize-autoloader|-o] [--classmap-authoritative|-a] [--apcu-autoloader] [--apcu-autoloader-prefix] \
-  [--no-audit] [--audit-format] [--no-security-blocking] [--no-blocking] [--no-cooldown]
-```
-
-- `--sort-packages` will sort packages in `config.linked-packages.require` and will not touch packages in top-level `require` or `require-dev`.
-
-For all other flags, please refer to the [`composer require`](https://getcomposer.org/doc/03-cli.md#require--r) documentation.
-
-### `remove-link`
-
-Removes entries from `config.linked-packages.require`. Similarly to how `remove` updates `composer.lock`, it will update `composer.local.lock` and will update dependencies after updating the requirement, unless the `--no-install` or `--no-update` flags are used. It requires linked packages to be in use, that is, a `.linked-packages.json` file must exist (it is created by `use-links`).
-
-```shell
-composer remove-link PACKAGE \
-  [--no-update] [--no-install] \
-  [--update-no-dev] [--update-with-dependencies|-w] [--update-with-all-dependencies|-W] [--minimal-changes] \
-  [--ignore-platform-reqs] [--ignore-platform-req] [--no-progress] [--sort-packages] \
-  [--optimize-autoloader|-o] [--classmap-authoritative|-a] [--apcu-autoloader] [--apcu-autoloader-prefix]
-  [--no-audit] [--audit-format] [--no-security-blocking] [--no-blocking] [--no-cooldown]
-```
-
-For all flags, please refer to the [`composer remove`](https://getcomposer.org/doc/03-cli.md#remove--rm--uninstall) documentation.
-
-
-
 ## Gotchas
 
 - This plugin uses the Composer locker to write the lock, so when the [`config.lock` setting](https://getcomposer.org/doc/06-config.md#lock) is set to `false`, Composer will install linked packages but will not generate a `composer.local.lock`. In the absence of the local lock, `composer install` will not use the linked packages. In short, with `config.lock = false`, installing linked packages always requires `update`.
@@ -215,6 +210,7 @@ For all flags, please refer to the [`composer remove`](https://getcomposer.org/d
 composer install
 composer test
 composer phpstan
+composer cs
 ```
 
 
