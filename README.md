@@ -8,13 +8,6 @@
 
 A Composer plugin to solve local development with Composer.
 
-- **`composer link`** registers the package in the current directory as a **linked package**.
-- **`composer use-links`** makes a project use the linked packages.
-- `composer update` installs linked packages from their directories as [path repositories](https://getcomposer.org/doc/05-repositories.md#path), and writes a **`composer.local.lock`** instead of a `composer.lock`.
-- `composer install` installs from `composer.local.lock`.
-- `composer use-links --disable` makes `composer.lock` the source of truth again.
-
-
 
 ## Installation
 
