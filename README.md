@@ -1,5 +1,11 @@
 # Composer Linked Packages
 
+[![Lint](https://github.com/wecodemore/composer-linked-packages/actions/workflows/lint.yml/badge.svg)](https://github.com/wecodemore/composer-linked-packages/actions/workflows/lint.yml)
+[![Code styles](https://github.com/wecodemore/composer-linked-packages/actions/workflows/code-styles.yml/badge.svg)](https://github.com/wecodemore/composer-linked-packages/actions/workflows/code-styles.yml)
+[![Static analysis](https://github.com/wecodemore/composer-linked-packages/actions/workflows/static-analysis.yml/badge.svg)](https://github.com/wecodemore/composer-linked-packages/actions/workflows/static-analysis.yml)
+[![Tests](https://github.com/wecodemore/composer-linked-packages/actions/workflows/tests.yml/badge.svg)](https://github.com/wecodemore/composer-linked-packages/actions/workflows/tests.yml)
+
+
 A Composer plugin to develop packages locally against a project, without touching the project's `composer.json` or `composer.lock`.
 
 - **`composer link`** registers the package in the current directory as a **linked package**.
@@ -164,7 +170,13 @@ composer use-links --purge-links [--linked-repo-path=DIR]
 Adds entries to `config.linked-packages.require` to add or override a linked-package requirement. Similarly to how `require` updates `composer.lock`, it will update `composer.local.lock` and will update dependencies after updating the requirement, unless the `--no-install` or `--no-update` flags are used. It requires linked packages to be in use, that is, a `.linked-packages.json` file must exist (it is created by `use-links`).
 
 ```shell
-composer require-link PACKAGE[:VERSION] [--no-progress] [--no-update] [--no-install] [--no-audit] [--audit-format] [--no-security-blocking] [--no-blocking] [--no-cooldown] [--update-no-dev] [--update-with-dependencies|-w] [--update-with-all-dependencies|-W] [--ignore-platform-reqs] [--ignore-platform-req] [--prefer-stable] [--prefer-lowest] [--minimal-changes] [--sort-packages] [--optimize-autoloader|-o] [--classmap-authoritative|-a] [--apcu-autoloader] [--apcu-autoloader-prefix]
+composer require-link PACKAGE[:VERSION] \
+  [--no-update] [--no-install] \
+  [--prefer-stable] [--prefer-lowest] [--minimal-changes] \
+  [--update-no-dev] [--update-with-dependencies|-w] [--update-with-all-dependencies|-W] \
+  [--ignore-platform-reqs] [--ignore-platform-req] [--no-progress] [--sort-packages] \
+  [--optimize-autoloader|-o] [--classmap-authoritative|-a] [--apcu-autoloader] [--apcu-autoloader-prefix] \
+  [--no-audit] [--audit-format] [--no-security-blocking] [--no-blocking] [--no-cooldown]
 ```
 
 - `--sort-packages` will sort packages in `config.linked-packages.require` and will not touch packages in top-level `require` or `require-dev`.
@@ -176,7 +188,12 @@ For all other flags, please refer to the [`composer require`](https://getcompose
 Removes entries from `config.linked-packages.require`. Similarly to how `remove` updates `composer.lock`, it will update `composer.local.lock` and will update dependencies after updating the requirement, unless the `--no-install` or `--no-update` flags are used. It requires linked packages to be in use, that is, a `.linked-packages.json` file must exist (it is created by `use-links`).
 
 ```shell
-composer remove-link PACKAGE [--no-progress] [--no-update] [--no-install] [--no-audit] [--audit-format] [--no-security-blocking] [--no-blocking] [--no-cooldown] [--update-no-dev] [--update-with-dependencies|-w] [--update-with-all-dependencies|-W] [--ignore-platform-reqs] [--ignore-platform-req] [--minimal-changes] [--sort-packages] [--optimize-autoloader|-o] [--classmap-authoritative|-a] [--apcu-autoloader] [--apcu-autoloader-prefix]
+composer remove-link PACKAGE \
+  [--no-update] [--no-install] \
+  [--update-no-dev] [--update-with-dependencies|-w] [--update-with-all-dependencies|-W] [--minimal-changes] \
+  [--ignore-platform-reqs] [--ignore-platform-req] [--no-progress] [--sort-packages] \
+  [--optimize-autoloader|-o] [--classmap-authoritative|-a] [--apcu-autoloader] [--apcu-autoloader-prefix]
+  [--no-audit] [--audit-format] [--no-security-blocking] [--no-blocking] [--no-cooldown]
 ```
 
 For all flags, please refer to the [`composer remove`](https://getcomposer.org/doc/03-cli.md#remove--rm--uninstall) documentation.
