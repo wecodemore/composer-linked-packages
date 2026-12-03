@@ -34,12 +34,12 @@ composer link
 2. **Use the linked packages in the project**
 
 ```shell
-cd ~/code/my-project
-composer use-links
+cd ~/code/my-project # this is the project that requires acme-foo
+composer use-links   # this is executed once per project
 composer update
 ```
 
-Now `my-project` will install `acme-foo`, symlinking it from its local path.
+Now `my-project` will install `acme-foo`, symlinking it from its local path. `my-project`'s `composer.json` and `composer.lock` are untouched.
 
 
 
