@@ -201,9 +201,7 @@ However, when manually declaring a `path` repository, Composer supports an `opti
 
 ```shell
 composer install
-composer test
-composer phpstan
-composer cs
+composer qa
 ```
 
 
