@@ -39,7 +39,12 @@
     "scripts": {
         "cs": "phpcs",
         "sa": "phpstan analyse --memory-limit=1G",
-        "test": "phpunit --no-coverage"
+        "test": "phpunit --no-coverage",
+        "qa": [
+            "@cs",
+            "@sa",
+            "@test"
+        ]
     },
     "config": {
         "sort-packages": true,

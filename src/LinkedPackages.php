@@ -10,7 +10,6 @@ use Composer\Json\JsonFile;
 use Composer\Package\BasePackage;
 use Composer\Package\Version\VersionParser;
 use Composer\Pcre\Preg;
-use Composer\Repository\RepositoryInterface;
 use Composer\Repository\RepositoryManager;
 
 final class LinkedPackages
@@ -85,7 +84,7 @@ final class LinkedPackages
     }
 
     /**
-     * @param list<string>|null $only package name patterns, null for all
+     * @param list<string>|null $only
      * @return array<string, array{url: string, version?: string}>
      */
     public function getLinks(?array $only = null): array
@@ -126,9 +125,9 @@ final class LinkedPackages
 
     /**
      * @param RepositoryManager $repoManager
-     * @param list<string>|null $only package name patterns, null for all
-     * @param mixed $symlinkConfig the config.linked-packages.symlink setting
-     * @return list<RepositoryInterface>
+     * @param list<string>|null $only
+     * @param mixed $symlinkConfig
+     * @return list<LinkedPathRepository>
      */
     public function createRepositories(
         RepositoryManager $repoManager,
@@ -138,8 +137,8 @@ final class LinkedPackages
 
         $repositories = [];
         foreach ($this->getLinks($only) as $name => $link) {
-            $options = [];
-            $symlink = self::getSymlink($symlinkConfig, $name);
+            $options = ['relative' => false];
+            $symlink = self::shouldSymlink($symlinkConfig, $name);
             if ($symlink !== null) {
                 $options['symlink'] = $symlink;
             }
@@ -151,10 +150,13 @@ final class LinkedPackages
                 LinkedPathRepository::TYPE,
                 LinkedPathRepository::class
             );
-            $repositories[] = $repoManager->createRepository(
+
+            /** @var LinkedPathRepository $repo */
+            $repo = $repoManager->createRepository(
                 LinkedPathRepository::TYPE,
                 ['url' => $link['url'], 'package' => $name, 'options' => $options]
             );
+            $repositories[] = $repo;
         }
 
         return $repositories;
@@ -165,10 +167,10 @@ final class LinkedPackages
      * @param string $name
      * @return bool|null
      */
-    private static function getSymlink($symlinkConfig, string $name): ?bool
+    private static function shouldSymlink($symlinkConfig, string $name): ?bool
     {
         if (!is_array($symlinkConfig)) {
-            return ($symlinkConfig !== null) ? (bool) $symlinkConfig : null;
+            return is_bool($symlinkConfig) ? $symlinkConfig : null;
         }
 
         $symlinkConfig = array_change_key_case($symlinkConfig, CASE_LOWER);

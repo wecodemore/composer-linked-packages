@@ -193,6 +193,9 @@ final class Plugin implements PluginInterface, Capable, EventSubscriberInterface
         $settings = $this->composer->getConfig()->get('linked-packages');
         $repositoryManager = $this->composer->getRepositoryManager();
         $symlink = $settings['symlink'] ?? null;
+        if (!is_bool($symlink) && !is_array($symlink)) {
+            $symlink = null;
+        }
         $repositories = $linked->createRepositories($repositoryManager, $only, $symlink);
         foreach (array_reverse($repositories) as $repository) {
             $repositoryManager->prependRepository($repository);
