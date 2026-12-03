@@ -30,23 +30,29 @@ jobs:
                 with:
                     persist-credentials: false
 
-            -   name: "Setup PHP"
+            -   name: "Setup PHP for dependencies install"
                 uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # 2.40.0
                 with:
                     php-version: ${{ matrix.php }}
-                    ini-values: zend.assertions=1, error_reporting=-1, display_errors=On, display_startup_errors=On
-                    coverage: 'none'
-                    tools: 'composer:${{ matrix.composer }}'
 
             -   name: "Update dependencies"
                 run: |
                     composer remove composer/composer syde/phpcs phpcompatibility/php-compatibility phpstan/phpstan --dev --no-interaction --no-update
                     composer require composer/composer:"${{ matrix.composer }}.*" --dev --no-interaction --no-update
+                    composer config policy.advisories.block false
 
             -   name: "Install dependencies"
                 uses: ramsey/composer-install@65e4f84970763564f46a70b8a54b90d033b3bdda # 4.0.0
                 with:
                     custom-cache-suffix: $(date -u "+%Y-%m")
 
+            -   name: "Setup PHP for execution (no Composer)"
+                uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # 2.40.0
+                with:
+                    php-version: ${{ matrix.php }}
+                    ini-values: zend.assertions=1, error_reporting=-1, display_errors=On, display_startup_errors=On
+                    coverage: 'none'
+                    tools: 'none'
+
             -   name: "Run unit tests"
-                run: composer test
+                run: php ./vendor/bin/composer test
