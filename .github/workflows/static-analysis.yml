@@ -30,10 +30,13 @@ jobs:
                 with:
                     persist-credentials: false
 
-            -   name: "Setup PHP for dependencies install"
+            -   name: "Setup PHP"
                 uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # 2.40.0
                 with:
                     php-version: ${{ matrix.php }}
+                    ini-values: zend.assertions=1, error_reporting=-1, display_errors=On, display_startup_errors=On
+                    coverage: 'none'
+                    tools: 'composer:${{ matrix.composer }}'
 
             -   name: "Update dependencies"
                 run: |
@@ -46,13 +49,5 @@ jobs:
                 with:
                     custom-cache-suffix: $(date -u "+%Y-%m")
 
-            -   name: "Setup PHP for execution (no Composer)"
-                uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # 2.40.0
-                with:
-                    php-version: ${{ matrix.php }}
-                    ini-values: zend.assertions=1, error_reporting=-1, display_errors=On, display_startup_errors=On
-                    coverage: 'none'
-                    tools: 'none'
-
             -   name: Check code style
-                run: php ./vendor/bin/composer sa
+                run: composer sa
