@@ -1,7 +1,14 @@
 name: Lint PHP sources
+
 on:
     push:
+        paths:
+            - '**/workflows/lint.yml'
+            - '**.php'
     pull_request:
+        paths:
+            - '**/workflows/lint.yml'
+            - '**.php'
     workflow_dispatch:
 
 concurrency:

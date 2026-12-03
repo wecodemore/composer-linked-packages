@@ -1,7 +1,18 @@
 name: Code styles
+
 on:
     push:
+        paths:
+            - '**/workflows/code-styles.yml'
+            - '**.php'
+            - 'composer.*'
+            - 'phpcs.*'
     pull_request:
+        paths:
+            - '**/workflows/code-styles.yml'
+            - '**.php'
+            - 'composer.*'
+            - 'phpcs.*'
     workflow_dispatch:
 
 concurrency:

@@ -1,7 +1,18 @@
 name: Unit tests
+
 on:
     push:
+        paths:
+            - '**/workflows/tests.yml'
+            - '**.php'
+            - 'composer.*'
+            - 'phpunit.*'
     pull_request:
+        paths:
+            - '**/workflows/tests.yml'
+            - '**.php'
+            - 'composer.*'
+            - 'phpunit.*'
     workflow_dispatch:
 
 concurrency:

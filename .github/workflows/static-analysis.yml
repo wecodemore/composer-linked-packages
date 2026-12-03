@@ -1,7 +1,18 @@
 name: Static analysis
+
 on:
     push:
+        paths:
+            - '**/workflows/static-analysis.yml'
+            - '**.php'
+            - 'composer.*'
+            - 'phpstan.*'
     pull_request:
+        paths:
+            - '**/workflows/static-analysis.yml'
+            - '**.php'
+            - 'composer.*'
+            - 'phpstan.*'
     workflow_dispatch:
 
 concurrency:
